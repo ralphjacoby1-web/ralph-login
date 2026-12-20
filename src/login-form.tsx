@@ -1,22 +1,49 @@
 "use client";
 
 import { useActionState } from "react";
-import type { LoginAction, LoginLabels, LoginState } from "./types";
+import type { LoginAction, LoginIdentifier, LoginLabels, LoginState } from "./types";
 
-export function LoginForm({ action, labels }: { action: LoginAction; labels: LoginLabels }) {
+export function LoginForm({
+  action,
+  labels,
+  identifier = "email",
+}: {
+  action: LoginAction;
+  labels: LoginLabels;
+  identifier?: LoginIdentifier;
+}) {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(action, null);
   return (
     <form action={formAction} className="rl-form">
       <label className="rl-field">
-        <span className="rl-sr-only">{labels.emailLabel}</span>
-        <input
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          placeholder={labels.emailPlaceholder}
-          className="rl-input"
-        />
+        {identifier === "username" ? (
+          <>
+            <span className="rl-sr-only">{labels.usernameLabel}</span>
+            <input
+              name="username"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+              placeholder={labels.usernamePlaceholder}
+              className="rl-input"
+            />
+          </>
+        ) : (
+          <>
+            <span className="rl-sr-only">{labels.emailLabel}</span>
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder={labels.emailPlaceholder}
+              className="rl-input"
+            />
+          </>
+        )}
       </label>
       <label className="rl-field">
         <span className="rl-sr-only">{labels.passwordLabel}</span>

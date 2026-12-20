@@ -1,0 +1,25 @@
+name: Crear tag de versión
+# Cada vez que llega a main un package.json con un número de versión nuevo,
+# crea el tag vX.Y.Z para poder instalar esa versión fija:
+#   npm install github:ralphjacoby1-web/ralph-login#vX.Y.Z
+on:
+  push:
+    branches: [main]
+    paths: ["package.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag con la versión
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "El tag $tag ya existe; para publicar una versión nueva subí el número en package.json."
+          else
+            git tag "$tag"
+            git push origin "$tag"
+          fi

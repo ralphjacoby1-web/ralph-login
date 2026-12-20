@@ -5,6 +5,7 @@ export {
   defaultLabels,
   defaultTheme,
   type LoginAction,
+  type LoginIdentifier,
   type LoginLabels,
   type LoginState,
   type LoginTheme,

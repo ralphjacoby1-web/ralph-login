@@ -9,16 +9,16 @@ No necesita Tailwind ni Supabase (trae una ayudita opcional para Supabase).
 ## Instalar en otro proyecto
 
 ```bash
-npm install github:ralphjacoby1-web/Reservation_calendar#paquete-login
+npm install github:ralphjacoby1-web/ralph-login#v1.1.0
 ```
 
-Eso instala la última versión. Para quedarte fijo en una versión (recomendado):
+Cambiá `v1.1.0` por la versión que quieras. Sin `#vX.Y.Z` instala lo último de `main`.
 
-```bash
-npm install github:ralphjacoby1-web/Reservation_calendar#login-v1.0.0
-```
+Si el repo es privado, la máquina que instala (tu compu, Vercel) necesita acceso a GitHub.
+En Vercel eso se resuelve haciendo público este repo o con un token en la variable de
+entorno de npm.
 
-Después, en `next.config.ts` agregá esta línea (el paquete viene en TypeScript):
+En **Next.js**, agregá esta línea en `next.config.ts` (el paquete viene en TypeScript). En **Vite** no hace falta nada más:
 
 ```ts
 const nextConfig = {
@@ -67,6 +67,44 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 }
 ```
 
+### En Vite (sin servidor)
+
+La `action` corre en el navegador con el cliente de Supabase de siempre:
+
+```tsx
+import { LoginScreen, type LoginState } from "ralph-login";
+import { signInWithSupabase } from "ralph-login/supabase";
+import "ralph-login/styles.css";
+import { supabase } from "./supabase";
+
+async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const result = await signInWithSupabase(supabase, formData);
+  if (!result) navigate("/inicio"); // tu router
+  return result;
+}
+
+<LoginScreen action={login} />;
+```
+
+### Entrar con nombre de usuario (sin email)
+
+Con `identifier="username"` el campo acepta un nombre de usuario (no pide @) y el formulario
+manda `username` en vez de `email`. Supabase igual necesita un email, así que cada usuario se
+guarda con un email interno `usuario@tu-dominio` (no tiene que existir de verdad):
+
+```tsx
+<LoginScreen action={login} identifier="username" />
+```
+
+```ts
+import { signInWithUsername } from "ralph-login/supabase";
+
+const result = await signInWithUsername(supabase, formData, { domain: "mi-app.local" });
+```
+
+Al crear los usuarios en Supabase usá `usernameToEmail("juan.perez", "mi-app.local")` para
+armar el mismo email.
+
 Sin Supabase, `action` es cualquier función que reciba el formulario (`email` y `password`)
 y devuelva `null` si entró bien o `{ error: "mensaje" }` si no.
 
@@ -75,13 +113,14 @@ y devuelva `null` si entró bien o `{ error: "mensaje" }` si no.
 | Opción | Qué hace |
 | --- | --- |
 | `action` | La función que hace el login (obligatoria). |
+| `identifier` | `"email"` (por defecto) o `"username"` para entrar con nombre de usuario. |
 | `logo` | Lo que va arriba. Toma el color `theme.logo`. |
 | `title`, `subtitle` | Textos de arriba. |
 | `image` | Imagen del panel derecho (solo en pantallas grandes). `null` la saca. |
 | `imageRendering` | `"pixelated"` (por defecto, para imágenes tipo pixel) o `"auto"` para fotos. |
 | `footer` | Lista de textitos del pie. |
 | `belowForm` | Algo debajo del botón, por ejemplo un link "¿Olvidaste tu contraseña?". |
-| `labels` | Textos del formulario: `emailPlaceholder`, `passwordPlaceholder`, `submit`, `submitting`… |
+| `labels` | Textos del formulario: `emailPlaceholder`, `usernamePlaceholder`, `passwordPlaceholder`, `submit`, `submitting`… |
 | `theme` | Colores: `background`, `foreground`, `muted`, `subtle`, `logo`, `border`, `inputBackground`, `inputBorder`, `inputFocusBorder`, `buttonBackground`, `buttonHover`, `buttonText`, `error`. |
 
 Ejemplo de tema claro:
@@ -102,7 +141,8 @@ La letra es la del proyecto (el paquete usa `font-family: inherit`).
 
 ## Publicar una versión nueva
 
-El código vive en `packages/login` del repo del calendario. Cada vez que se mergea un cambio
-ahí a `main`, GitHub actualiza solo la rama `paquete-login`. Si además subís el número de
-`version` en `packages/login/package.json`, crea el tag `login-vX.Y.Z` para fijar esa versión.
-Los otros proyectos se actualizan con `npm install` (o cambiando el tag).
+1. Hacé el cambio en una rama y abrí un PR. GitHub corre las pruebas (`npm test`) y el chequeo de tipos.
+2. Subí el número de `version` en `package.json`.
+3. Al mergear a `main`, GitHub crea solo el tag `vX.Y.Z`.
+
+Los proyectos que lo usan se actualizan cambiando el tag en su `package.json` y corriendo `npm install`.

@@ -1,8 +1,11 @@
 /** Lo que devuelve la acción de login: `null` si salió bien, o un mensaje de error. */
 export type LoginState = { error: string } | null;
 
+/** Con qué se entra: el email, o un nombre de usuario (campo `username`). */
+export type LoginIdentifier = "email" | "username";
+
 /**
- * Función que recibe el formulario (campos `email` y `password`) y hace el login.
+ * Función que recibe el formulario (campos `email` o `username`, y `password`) y hace el login.
  * Normalmente es una Server Action ("use server") del proyecto que usa el paquete.
  */
 export type LoginAction = (prev: LoginState, formData: FormData) => Promise<LoginState>;
@@ -10,6 +13,8 @@ export type LoginAction = (prev: LoginState, formData: FormData) => Promise<Logi
 export type LoginLabels = {
   emailLabel: string;
   emailPlaceholder: string;
+  usernameLabel: string;
+  usernamePlaceholder: string;
   passwordLabel: string;
   passwordPlaceholder: string;
   submit: string;
@@ -36,6 +41,8 @@ export type LoginTheme = {
 export const defaultLabels: LoginLabels = {
   emailLabel: "Email",
   emailPlaceholder: "Tu email",
+  usernameLabel: "Usuario",
+  usernamePlaceholder: "Tu usuario",
   passwordLabel: "Contraseña",
   passwordPlaceholder: "Tu contraseña",
   submit: "Entrar",
