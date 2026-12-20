@@ -30,3 +30,43 @@ export async function signInWithSupabase(
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   return error ? { error: m.invalid } : null;
 }
+
+export type UsernameLoginOptions = {
+  /** Dominio del email interno, por ejemplo "mi-territorio.local". */
+  domain: string;
+  messages?: Partial<SupabaseLoginMessages>;
+};
+
+const defaultUsernameMessages: SupabaseLoginMessages = {
+  missing: "Completá usuario y contraseña.",
+  invalid: "Usuario o contraseña incorrectos.",
+};
+
+/**
+ * Convierte un nombre de usuario en el email interno que se guarda en Supabase Auth
+ * ("Juan.Perez " → "juan.perez@dominio"). Usá la misma función al crear los usuarios.
+ */
+export function usernameToEmail(username: string, domain: string): string {
+  return `${username.trim().toLowerCase()}@${domain}`;
+}
+
+/**
+ * Igual que `signInWithSupabase`, pero lee `username` del formulario (para usar con
+ * `identifier="username"`) y entra con el email interno `usuario@domain`.
+ */
+export async function signInWithUsername(
+  supabase: SupabaseLike,
+  formData: FormData,
+  { domain, messages = {} }: UsernameLoginOptions,
+): Promise<LoginState> {
+  const m = { ...defaultUsernameMessages, ...messages };
+  const username = String(formData.get("username") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!username || !password) return { error: m.missing };
+  if (/[\s@]/.test(username)) return { error: m.invalid };
+  const { error } = await supabase.auth.signInWithPassword({
+    email: usernameToEmail(username, domain),
+    password,
+  });
+  return error ? { error: m.invalid } : null;
+}

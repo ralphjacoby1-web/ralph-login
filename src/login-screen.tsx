@@ -4,6 +4,7 @@ import {
   defaultLabels,
   defaultTheme,
   type LoginAction,
+  type LoginIdentifier,
   type LoginLabels,
   type LoginTheme,
 } from "./types";
@@ -11,6 +12,8 @@ import {
 export type LoginScreenProps = {
   /** Hace el login con el email y la contraseña del formulario. */
   action: LoginAction;
+  /** "email" (por defecto) o "username" para entrar con un nombre de usuario. */
+  identifier?: LoginIdentifier;
   /** Logo de arriba (un <svg>, un <img>, o lo que sea). Toma el color `theme.logo`. */
   logo?: ReactNode;
   title?: ReactNode;
@@ -53,6 +56,7 @@ const themeVars: Record<keyof LoginTheme, string> = {
  */
 export function LoginScreen({
   action,
+  identifier,
   logo,
   title = "¡Hola de nuevo!",
   subtitle,
@@ -80,7 +84,7 @@ export function LoginScreen({
               {title && <h1 className="rl-title">{title}</h1>}
               {subtitle && <p className="rl-subtitle">{subtitle}</p>}
             </div>
-            <LoginForm action={action} labels={{ ...defaultLabels, ...labels }} />
+            <LoginForm action={action} identifier={identifier} labels={{ ...defaultLabels, ...labels }} />
             {belowForm && <div className="rl-below">{belowForm}</div>}
           </div>
         </div>
